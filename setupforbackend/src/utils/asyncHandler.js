@@ -18,11 +18,11 @@ catch(error){
 export {ansyncHandler}
 
 
-/** 2 methos 
- * const asyncHandler = (requestHandler) =>{
- * (req,res,next)=>{
- * Promise.resolve(requestHandler(req,res,next)).catch((error)=>next(error))
- * 
- * }
- * }
- */
+// // 2 methos 
+//   const ansyncHandler = (requestHandler) =>{
+//   return (req,res,next)=>{
+//   Promise.resolve(requestHandler(req,res,next)).catch((error)=>next(error))
+  
+//   }
+//   }
+ 

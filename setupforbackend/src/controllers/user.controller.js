@@ -114,7 +114,7 @@ export const login=ansyncHandler(async(req,res)=>{
 
       }
         // user.refreshToken=refreshToken // its work 
-      return res.status(200).cookie("AccessToken",accessToken).cookie("RefressToken",refreshToken).json(
+      return res.status(200).cookie("AccessToken",accessToken,options).cookie("RefressToken",refreshToken,options).json(
          new ApiResponse(200,
             {
                user:logdinuser,accessToken,refreshToken
@@ -123,4 +123,27 @@ export const login=ansyncHandler(async(req,res)=>{
          )
       )
 
+})
+
+
+export const logout=ansyncHandler(async(req,res)=>{
+
+   await User.findByIdAndUpdate(
+      req.user._id,
+   {
+      $set:{refreshToken:undefined}
+   },
+   {
+      new:true
+   }
+
+)
+   const options={
+      httpOnly:true,
+      secure:true
+   }
+
+   return res.clearCookie("AccessToken",options).clearCookie("RefressToken",options).json(
+      new ApiResponse(200,{},"USER LOGGED OUT ")
+   )
 })

@@ -57,7 +57,8 @@ userschema.pre("save", async function () {
 
 userschema.methods.isPasswordCorrect=async function (password) {
     //if(password){
-        return await bcrypt.compare(password,this.password)
+        const ans= await bcrypt.compare(password,this.password)
+        return ans
     //}
 }
 

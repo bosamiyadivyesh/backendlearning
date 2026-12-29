@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { register } from "../controllers/user.controller.js";
+import { register,login } from "../controllers/user.controller.js";
 import {upload} from "../middlewares/multer.middleware.js";
 const router=Router();
 
@@ -10,6 +10,6 @@ router.route("/register").post(upload.fields(
     ]
 ),register)
 
-
+router.route("/login").post(login)
 export default router
 

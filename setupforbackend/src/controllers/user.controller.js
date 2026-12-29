@@ -4,10 +4,26 @@ import {ApiResponse} from "../utils/ApiResponse.js";
 import {User} from "../models/user.model.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
 
+
+const genrateAccessAndRefreshTokens=async (userId)=>{
+      const user=await User.findById(userId)
+      if(!user){
+        throw new ApiError(404,"User not found")
+      }
+
+      const accessToken=user.genrateAccessToken()
+      const refreshToken=user.genrateRefershToken()
+
+      user.refreshToken=refreshToken
+      await user.save({validateBeforeSave:false})
+
+      return {accessToken,refreshToken}
+
+}
 export const register=ansyncHandler(async(req,res)=>{
 
-   console.log("BODY:",req.body)
-   console.log("FILES:",req.files)
+   // console.log("BODY:",req.body)
+   // console.log("FILES:",req.files)
 
    const {fullname,email,username,password}=req.body || {}
 
@@ -55,4 +71,56 @@ export const register=ansyncHandler(async(req,res)=>{
    return res.status(201).json(
     new ApiResponse(201,createdUser,"User is created successfully")
    )
+})
+
+export const login=ansyncHandler(async(req,res)=>{  
+
+    const {username,email,password}=req.body || {}
+
+      if(!(username || email)){
+         throw new ApiError(400,"Username or email is required")
+      }
+
+      console.log({username,email,password})
+     
+         const user=await User.findOne({
+         $or:[
+               {username},
+               {email}
+         ]})
+
+        if(!user){
+            throw new ApiError(404,"User not found")
+        }
+
+        console.log(user)
+
+
+        const validpassword=await user.isPasswordCorrect(password)
+        //console.log(validpassword)
+        
+        if(!validpassword){
+            throw new ApiError(401,"Invalid credentials")
+        }
+
+         const {accessToken,refreshToken}=await genrateAccessAndRefreshTokens(user._id)
+
+
+        const logdinuser=await User.findById(user._id).select("-password -refreshToken")
+
+        const options={
+         httpOnly:true,
+         secure:true
+
+      }
+        // user.refreshToken=refreshToken // its work 
+      return res.status(200).cookie("AccessToken",accessToken).cookie("RefressToken",refreshToken).json(
+         new ApiResponse(200,
+            {
+               user:logdinuser,accessToken,refreshToken
+            },
+            "USER LOGDIN SUCCES"
+         )
+      )
+
 })

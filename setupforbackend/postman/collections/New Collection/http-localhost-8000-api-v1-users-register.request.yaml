@@ -1,0 +1,41 @@
+$kind: http-request
+name: http://localhost:8000/api/v1/users/register
+description: ""
+url: http://localhost:8000/api/v1/users/register
+method: POST
+headers:
+  - key: Content-Type
+    value: multipart/form-data
+    disabled: true
+body:
+  type: formdata
+  content:
+    - type: text
+      key: fullname
+      value: divyesh v b
+      disabled: false
+    - type: text
+      key: email
+      value: divyeshbhaibhai@gmail.com
+      disabled: false
+    - type: text
+      key: username
+      value: divubha12355
+      disabled: false
+    - type: text
+      key: password
+      value: "12345678"
+      disabled: false
+    - type: file
+      key: avatar
+      src:
+        - /C:/Users/ASUS/OneDrive/Pictures/20260404_OHR.GrouseGuff_EN-US4212457538_UHD_bing.jpg
+      description: ""
+      disabled: false
+    - type: file
+      key: coverImage
+      src:
+        - /C:/Users/ASUS/OneDrive/Pictures/WhatsApp Image 2024-08-02 at 17.45.33_c994a645.jpg
+      description: ""
+      disabled: false
+order: 1000

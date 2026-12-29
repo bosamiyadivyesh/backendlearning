@@ -1,10 +1,11 @@
 import dotenv from "dotenv";
-import { connectdb } from "./db/index.js";
-import app from "./app.js";
-
 dotenv.config({
     path:"./.env"
 });
+import { connectdb } from "./db/index.js";
+import app from "./app.js";
+
+
 connectdb().then(
     ()=>{
         app.listen(process.env.PORT || 3000,()=>{

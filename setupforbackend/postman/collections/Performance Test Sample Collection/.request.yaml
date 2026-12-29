@@ -1,0 +1,30 @@
+$kind: http-request
+name: ""
+url: http://localhost:8000/api/v1/users/register
+method: POST
+headers:
+  Content-Type: multipart/form-data
+body:
+  type: formdata
+  content:
+    - type: text
+      key: fullname
+      value: divyesh v b
+      description: ""
+      disabled: false
+    - type: text
+      key: email
+      value: divy@gmail.com
+      description: ""
+      disabled: false
+    - type: text
+      key: username
+      value: divu
+      description: ""
+      disabled: false
+    - type: text
+      key: password
+      value: "12345"
+      description: ""
+      disabled: false
+order: 1000

@@ -7,7 +7,8 @@ class ApiError extends Error{
         Stack=""
     ){
         super(Message)
-        this.StatusCode=StatusCode
+        this.StatusCode=StatusCode || 400
+        this.Message=Message
         this.data=null
         this.success=false
         this.errors=errors

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/updateavatar"
+method: PATCH
+body:
+  type: formdata
+  content:
+    - type: file
+      key: avatar
+      src:
+        - /C:/Users/ASUS/OneDrive/Pictures/dp.jpg
+      description: ""
+      disabled: false
+order: 6000

@@ -4,6 +4,7 @@ import {ApiResponse} from "../utils/ApiResponse.js";
 import {User} from "../models/user.model.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
 import jwt from "jsonwebtoken"
+import { upload } from "../middlewares/multer.middleware.js";
 
 const genrateAccessAndRefreshTokens=async (userId)=>{
       const user=await User.findById(userId)
@@ -187,5 +188,112 @@ export const refreshAccessToken=ansyncHandler(async(req,res)=>{
 
 })
 
+export const changeCurrentPassword=ansyncHandler(async(req,res)=>{
+   const {oldpassword,newpassword}=req.body
 
+   const user=await User.findById(req.user?._id)
 
+   const checkpassword=await user.isPasswordCorrect(oldpassword)
+
+   if(!checkpassword){
+      throw new ApiError(400,"invalid old password")
+
+   }
+
+   user.password=newpassword
+   await user.save({validateBeforeSave:false})
+
+   return res
+   .status(200)
+   .json(new ApiResponse(200,
+      {},
+      "password change succesfully"
+   ))
+})
+
+export const getCurrentUser=ansyncHandler(async(req,res)=>{
+   //const user=await User.find(req.user?._id)
+
+   res.status(200)
+   .json(new ApiResponse(200,req.user,"current user find succesfully"))
+   
+})
+
+export const updateAcountDetail=ansyncHandler(async(req,res)=>{
+   const {fullname,email}=req.body
+
+   if(!(fullname || email)){
+      throw new ApiError(400,"all fields are required")
+   }
+   const user=await User.findByIdAndUpdate(
+      req.user?._id,
+      {
+         $set:{
+            fullname:fullname,
+            email:email
+         }
+      },
+      {
+         new:true
+      }
+   
+   ).select("-password")
+
+   return res.status(200)
+   .json(new ApiResponse(200,user,"Account detals updated succesfully"))
+
+})
+
+export const updateUserAvatar=ansyncHandler(async(req,res)=>{
+   const avtarLocalPath=req.file?.path
+
+   if(!avtarLocalPath){
+      new ApiError(400,"AVtar file is missing")
+   }
+
+   const avatar=await uploadOnCloudinary(avtarLocalPath)
+
+   if(!avatar){
+      throw new ApiError(400,"error while uploading on avtar")
+   }
+
+   const user=await User.findByIdAndUpdate(req.user?._id,
+      {
+         $set:{
+            avatar:avatar.url
+         }
+      },{
+         new:true
+      }
+   ).select("-password")
+
+   return res.status(200)
+   .json(new ApiResponse(200,user,"avatar udated"))
+})
+
+export const updateUserCoverImage=ansyncHandler(async(req,res)=>{
+   const coverImageLocalPath=req.file?.path
+
+   if(!coverImageLocalPath){
+      new ApiError(400,"coverImage file is missing")
+   }
+
+   const coverImage=await uploadOnCloudinary(coverImageLocalPath)
+
+   if(!coverImage){
+      throw new ApiError(400,"error while uploading on coverImage")
+   }
+
+   const user=await User.findByIdAndUpdate(req.user?._id,
+      {
+         $set:{
+            coverImage:coverImage.url
+         }
+      },{
+         new:true
+      }
+   ).select("-password")
+
+   return res.status(200)
+   .json(new ApiResponse(200,user,"coverimage udated"))
+})

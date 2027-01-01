@@ -1,0 +1,15 @@
+$kind: http-request
+name: "{{base_url}}/updatedetail"
+description: ""
+url: "{{base_url}}/updatedetail"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"fullname\":\"kavy mundhva\",\r
+
+    \    \"email\":\"kavy@example.com\"\r
+
+    }"
+order: 8000

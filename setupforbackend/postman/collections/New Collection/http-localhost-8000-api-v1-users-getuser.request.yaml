@@ -1,0 +1,6 @@
+$kind: http-request
+name: http://localhost:8000/api/v1/users/getuser
+description: ""
+url: http://localhost:8000/api/v1/users/getuser
+method: GET
+order: 5000

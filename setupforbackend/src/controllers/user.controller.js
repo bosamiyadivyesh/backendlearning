@@ -3,7 +3,7 @@ import {ApiError} from "../utils/ApiError.js";
 import {ApiResponse} from "../utils/ApiResponse.js";
 import {User} from "../models/user.model.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
-
+import jwt from "jsonwebtoken"
 
 const genrateAccessAndRefreshTokens=async (userId)=>{
       const user=await User.findById(userId)
@@ -128,16 +128,18 @@ export const login=ansyncHandler(async(req,res)=>{
 
 export const logout=ansyncHandler(async(req,res)=>{
 
-   await User.findByIdAndUpdate(
-      req.user._id,
+ //  console.log("userhe bhai",req.user._id)
+  const user= await User.findByIdAndUpdate(
+      req.user?._id,
    {
-      $set:{refreshToken:undefined}
+      $unset:{refreshToken:1}
    },
    {
       new:true
    }
 
 )
+//console.log("after removing ",user)
    const options={
       httpOnly:true,
       secure:true
@@ -147,3 +149,43 @@ export const logout=ansyncHandler(async(req,res)=>{
       new ApiResponse(200,{},"USER LOGGED OUT ")
    )
 })
+
+export const refreshAccessToken=ansyncHandler(async(req,res)=>{
+   const incomingRefreshToken=req.cookie.refreshToken
+
+   if(!incomingRefreshToken){
+      throw new ApiError(401,"anuthorizedrequest")
+   }
+
+   const decodedToken=jwt.verify(incomingRefreshToken,process.env.REFRESH_TOKEN_SECRET)
+
+   const user=await User.findById(decodedToken?._id)
+
+   if(!user){
+      throw new ApiError(401,"invalid refresh token")
+   }
+
+   if(incomingRefreshToken !== user.refreshToken){
+      throw new ApiError(401,"Referesh token is expired or used")
+   }
+
+   const options={
+      httpOnly:true,
+      secure:true
+   }
+
+   const {accessToken,newrefreshToken}=await genrateAccessAndRefreshTokens(user_id)
+
+   return res
+   .status(200)
+   .cookie("accessToken",accessToken,options)
+   .cookie("refreshToken",newrefreshToken,options)
+   .json(new ApiResponse(
+      200,
+      {accessToken,refreshToken:newrefreshToken}
+   ))
+
+})
+
+
+

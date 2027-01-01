@@ -6,6 +6,7 @@ import { ApiError } from "../utils/ApiError.js";
 export const verifyJWT=ansyncHandler(async(req,res,next)=>{
     const Token=req.cookies?.AccessToken;
     
+ //   console.log("bhai token is ",Token)
     if(!Token){
         new ApiError(401,"Unauthorized request")
     }
@@ -18,7 +19,7 @@ export const verifyJWT=ansyncHandler(async(req,res,next)=>{
     }
     console.log("decoded :",decodeToken)
 
-    const user=User.findById(decodeToken._id).select("-password  -refreshToken" )
+    const user=await User.findById(decodeToken._id).select("-password  -refreshToken" )
 
     if(!user){
         new ApiError(401,"INVALID ACESS TOKEN")
